@@ -15,10 +15,13 @@ On Windows, I rarely use batch scripting for obvious reasons and usually rely on
 However, for those who still prefer batch, I made it "work" there too.
 Just to note — while a stable Shell script usually takes only a few hours to develop, achieving the same stability in batch can take weeks.
 
-Batch can be quite unreliable — I often verify the scripts after a reboot and almost always get different results. Windows. ¯\\_(ツ)_/¯
+Batch can be quite unreliable — I usually verify the scripts after a reboot, and sometimes the results differ. Windows. ¯\\_(ツ)_/¯
 
-Before running any scripts make sure your backup your **User variables**->**Path** and your **System variables**->**Path**.
-The scripts only updates **User variables**->**Path**, however this is Windows and :neutral_face:
+Before running any scripts, ensure you back up both your **User Variables** → **Path** and **System Variables** → **Path**.
+Note: these scripts modify only the **User Variables** → **Path**.
+
+🚨 Before proceeding, remove any Java entries from your **User variables**->**Path**. 
+Otherwise, the system might pick up the old version.
 
 ## How it works
 ### 1. In javaVersions.txt, add your Java command for switching to that version, followed by the download link to the ZIP package, separated by a semicolon. 
@@ -42,7 +45,7 @@ The scripts only updates **User variables**->**Path**, however this is Windows a
 
     It backs up the PATH into the backup folder.
     Then sets the chosen java version folder in PATH.
-### 5 ⚠️ Windows particularities!!!
+### 5 Windows particularities
     If you run java -version in the same cmd it will not work, you have to open a new cmd and run:
     >> java -version
 ### 6. Windows/GitBash

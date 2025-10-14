@@ -149,7 +149,7 @@ echo Trimmed:'!JavaHomeDir!'
 set "JavaHomeDir=!JavaHomeDir!"
 
 :: ------------------------------
-:: 4.Set JAVA_HOME
+:: 5.Set JAVA_HOME
 :: ------------------------------
 set "JAVA_HOME=!JavaHomeDir!"
 setx JAVA_HOME "!JavaHomeDir!"
@@ -157,7 +157,7 @@ echo !JAVA_HOME!\bin
 set "NEWPATH=!NEWPATH!;!JAVA_HOME!\bin;"
 
 :: ------------------------------
-:: 4.Cleanup path
+:: 6.Cleanup path
 :: ------------------------------
 :cleanup
 echo Cleaning up
@@ -168,7 +168,7 @@ if not "!UPDATEDPATH!"=="!NEWPATH!" (
 )
 
 :: ------------------------------
-:: 4.Set modified path
+:: 7.Set modified path
 :: ------------------------------
 set "PATH=!NEWPATH!"
 setx PATH "!NEWPATH!"

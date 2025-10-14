@@ -76,7 +76,7 @@ echo set "NEWPATH=!NEWPATH!;!SCRIPT_DIR!;"
 set "NEWPATH=!NEWPATH!;!SCRIPT_DIR!;"
 
 :: ------------------------------
-:: 4.Cleanup path
+:: 3.Cleanup path
 :: ------------------------------
 :cleanup
 echo Cleaning up
