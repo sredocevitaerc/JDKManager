@@ -3,6 +3,22 @@ SETLOCAL ENABLEEXTENSIONS
 SETLOCAL ENABLEDELAYEDEXPANSION
 
 :: ------------------------------
+:: 1. BACKUP CURRENT PATH
+:: ------------------------------
+set "timestamp=%date:~10,4%-%date:~4,2%-%date:~7,2%_%time:~0,2%-%time:~3,2%"
+set "timestamp=%timestamp: =0%"
+set "backupDir=%~dp0backups"
+if not exist "%backupDir%" mkdir "%backupDir%"
+set "backupFile=%backupDir%\PATH_backup_current_path_script_%timestamp%.txt"
+
+(
+    echo ===== PATH backup %date% %time% =====
+    echo %PATH%
+) > "%backupFile%"
+
+echo [INFO] PATH backed up to: "%backupFile%"
+
+:: ------------------------------
 :: 2.SET NEWPATH to USER Path
 :: ------------------------------
 for /f "usebackq delims=" %%A in (`powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('PATH', 'User')"`) do set "UserPath=%%A"
@@ -14,7 +30,7 @@ echo NEWPATH = !UserPath!
 REM if "!NEWPATH:~-1!"==";" 
 REM set "NEWPATH=!NEWPATH:~0,-1!"
 :: Trim leading spaces
-for /f "tokens=* delims= " %%A in ("!NEWPATH!") do set "JavaReplacementDir=%%A"
+REM for /f "tokens=* delims= " %%A in ("!NEWPATH!") do set "JavaReplacementDir=%%A"
 
 :: Trim trailing spaces (safe inline loop)
 for %%Z in (1 2) do (

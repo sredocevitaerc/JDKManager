@@ -39,68 +39,84 @@ set "versionArg=%~1"
 set "SCRIPT_DIR=%~dp0"
 
 set "JAVA_VERSIONS_FILE=!SCRIPT_DIR!javaVersions.txt"
+echo "!JAVA_VERSIONS_FILE!"
 
-REM for /f "tokens=1,2 delims=;" %%a in (javaVersions.txt) do (
-for /f "tokens=1,2 delims=;" %%a in (!JAVA_VERSIONS_FILE!) do (
-    echo --- Processing %%a ---
-    echo Raw path: [%%b]
+for /f "usebackq delims=" %%L in ("!JAVA_VERSIONS_FILE!") do (
+  set "line=%%L"
+  if defined line (
+    echo "line is !line!"
+    for /f "tokens=1,2 delims=;" %%A in ("!line!") do (
+      echo --- Processing %%A ---
+      echo Raw version: [%%A]
+      echo Raw path: [%%B]
 
-    set "JavaReplacementDir=%%b"
+      set "JavaVersion=%%A"
+      set "JavaReplacementDir=%%B"
 
-    :: Trim leading spaces
-    for /f "tokens=* delims= " %%A in ("!JavaReplacementDir!") do set "JavaReplacementDir=%%A"
+      :: Trim leading and trailing spaces for JavaReplacementDir
+      for /f "tokens=* delims= " %%D in ("!JavaReplacementDir!") do (
+          set "JavaReplacementDir=%%D"
+      )
+      :trimloop_JavaReplacementDir
+      if "!JavaReplacementDir:~-1!"==" " (
+          set "JavaReplacementDir=!JavaReplacementDir:~0,-1!"
+          goto trimloop_JavaReplacementDir
+      )
 
-    :: Trim trailing spaces (safe inline loop)
-    for %%Z in (1 2) do (
-        if "!JavaReplacementDir:~-1!"==" " set "JavaReplacementDir=!JavaReplacementDir:~0,-1!"
+      :: Remove this Java dir from NEWPATH
+      echo Cleaning path from: [!JavaReplacementDir!\bin]
+
+      :: Split the PATH by semicolons for iteration
+      set "ITERABLE=!NEWPATH!"
+      set "NEWPATH="
+
+
+      :: Write each entry on its own line using PowerShell
+      powershell -NoProfile -Command "$env:ITERABLE.Split(';') | Out-File -Encoding ascii tmp.txt"
+
+      for /f "usebackq delims=" %%P in ("tmp.txt") do (
+          set "entry=%%P"
+          echo entry=!entry!
+
+        :: Trim leading and trailing spaces for entry
+        for /f "tokens=* delims= " %%D in ("!entry!") do (
+            set "entry=%%D"
+        )
+        :trimloop_entry
+        if "!entry:~-1!"==" " (
+            set "entry=!entry:~0,-1!"
+            goto trimloop_entry
+        )
+
+        :: Skip empty entries
+        if not "!entry!"=="" (
+          rem Check if this entry contains the JDK path
+          echo "!entry!" | findstr /i /c:"!JavaReplacementDir!" >nul
+          if errorlevel 1 (
+            rem keep this entry (no match)
+            if defined NEWPATH (
+              set "NEWPATH=!NEWPATH!;!entry!"
+            ) else (
+              set "NEWPATH=!entry!"
+            )
+          ) else (
+            rem found and skipped
+            rem echo Skipping: !entry!
+          )
+        )
+      )
+
+      echo Current path value: NEWPATH = '!NEWPATH!'
+
+      :: Check if this is the selected Java version
+      echo Check if this is the selected Java version
+      echo "!versionArg!"=="!JavaVersion!"
+      if /i "!versionArg!"=="!JavaVersion!" (
+          echo Java version !JavaVersion! matches argument. Installing it.
+          set "JavaHomeDir=!JavaReplacementDir!"
+      )
     )
-
-    REM echo Trimed path: [!JavaReplacementDir!]
-
-    :: Remove this Java dir from NEWPATH
-    echo Cleaning path from: !JavaReplacementDir!\bin
-
-
-	:: Split the PATH by semicolons for iteration
-	REM set "ITERABLE=!NEWPATH:;=";"!"
-	REM echo !ITERABLE!
-	set "ITERABLE=!NEWPATH!"
-	set "NEWPATH="
-
-	for %%P in (!ITERABLE!) do (
-		set "entry=%%~P"
-		rem Skip empty entries
-		if not "!entry!"=="" (
-			rem Check if this entry contains the JDK path
-			echo "!entry!" | findstr /i /c:"!JavaReplacementDir!" >nul
-			if errorlevel 1 (
-				rem keep this entry (no match)
-				if defined NEWPATH (
-					set "NEWPATH=!NEWPATH!;!entry!"
-				) else (
-					set "NEWPATH=!entry!"
-				)
-			) else (
-				rem found and skipped
-				rem echo Skipping: !entry!
-			)
-		)
-	)
-
-	
-	REM set "NEWPATH=%NEWPATH:!JavaReplacementDir!=%"
-    REM set "NEWPATH=%NEWPATH:!JavaReplacementDir!\bin=%"
-    REM set "NEWPATH=!NEWPATH:%%b\bin=!"
-	
-	
-	:: Now safely remove it
-	echo Cleaned NEWPATH = !NEWPATH! 
-
-    :: Check if this is the selected Java version
-    if /i "!versionArg!"=="%%a" (
-        echo Java version %%a matches argument. Installing it.
-        set "JavaHomeDir=!JavaReplacementDir!"
-    )
+  )
 )
 
 echo(
