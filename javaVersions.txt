@@ -1,0 +1,5 @@
+Java8;C:\Installs\Java\jdk8u462-b08 
+Java11;C:\Installs\Java\jdk-11.0.28+6 
+Java17;C:\Installs\Java\jdk-17.0.16+8 
+Java21;C:\Installs\Java\jdk-21.0.8+9 
+Java25;C:\Installs\Java\jdk-25+36 

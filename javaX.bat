@@ -1,0 +1,8 @@
+@echo off
+SETLOCAL ENABLEEXTENSIONS
+SETLOCAL ENABLEDELAYEDEXPANSION
+
+call javaX-JAVA_HOME %1
+REM set Path=%JAVA_HOME%\bin;%Path%
+echo !PATH!
+echo %~1 activated.

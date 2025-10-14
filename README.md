@@ -1,0 +1,1 @@
+https://adoptium.net/temurin/releases/?version=11&os=windows&arch=x64&package=jdk
