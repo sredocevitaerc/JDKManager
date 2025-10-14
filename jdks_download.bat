@@ -96,7 +96,7 @@ for /f "tokens=1,2 delims=;" %%A in (%URL_FILE%) do (
 				echo Moving it to "!DEST_DIR!\" ...
 				move /Y "%%S" "!DEST_DIR!\" >nul
 				
-				echo !JavaVersionLabel!;!DEST_DIR!\%%~nxS >> javaVersions.txt
+				echo !JavaVersionLabel!;!DEST_DIR!\%%~nxS>> javaVersions.txt
 				echo @echo off >> !JavaVersionLabel!.bat
 				echo call javaX "!JavaVersionLabel!" >> !JavaVersionLabel!.bat
 				
